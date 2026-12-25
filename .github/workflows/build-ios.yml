@@ -13,16 +13,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Qt for iOS via aqtinstall
-        run: |
-          pip3 install aqtinstall
-          python3 -m aqt install-qt mac ios 6.8.1 -O $HOME/Qt
+      - name: Install Qt for iOS
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.1'
+          host: 'mac'
+          target: 'ios'
+          arch: 'ios'
 
       - name: Configure and Build with CMake
         run: |
           mkdir build-ios
           cd build-ios
-          $HOME/Qt/6.8.1/ios/bin/qt-cmake -G Xcode ..
+          qt-cmake -G Xcode ..
           xcodebuild -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
 
       - name: Package Unsigned IPA
